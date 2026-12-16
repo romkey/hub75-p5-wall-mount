@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [hanger, hanger_mirrored, cleat, cleat_mirrored, foot, plate, portal_hanger, portal_hanger_left, portal_mount, portal_mount_left, plate_portal]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OpenSCAD
+        run: sudo apt-get update && sudo apt-get install -y openscad
+
+      - name: Render ${{ matrix.part }}
+        # --hardwarnings turns any OpenSCAD warning (or failed assert) into a failure
+        # -B: rebuild even though the committed STL is in the checkout
+        run: make -B stl/${{ matrix.part }}.stl
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stl-${{ matrix.part }}
+          path: stl/${{ matrix.part }}.stl

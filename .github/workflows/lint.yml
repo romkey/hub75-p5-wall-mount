@@ -1,0 +1,25 @@
+name: Lint
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  sca2d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Install SCA2D
+        run: pip install sca2d
+
+      # Fails on errors and warnings. The ignored codes are style-only info:
+      #   I0004 braces on one-line transforms, I1002 long expressions,
+      #   I3001 upper-case globals, I4001-I4003 docstrings
+      - name: Lint
+        run: sca2d --ignore I0004,I1002,I3001,I4001,I4002,I4003 hub75_wall_mount.scad
